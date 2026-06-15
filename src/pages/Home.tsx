@@ -37,12 +37,26 @@ export default function Home() {
   const filteredCraftsmen = craftsmen
     .filter((c) => {
       if (selectedCategory !== 'all' && !c.specialty.includes(selectedCategory)) return false;
-      if (searchText && !c.name.includes(searchText) && !c.bio.includes(searchText)) return false;
+      if (searchText) {
+        const q = searchText.toLowerCase();
+        const nameMatch = c.name.toLowerCase().includes(q);
+        const bioMatch = c.bio.toLowerCase().includes(q);
+        const serviceMatch = c.services.some((s) =>
+          s.name.toLowerCase().includes(q) || s.description.toLowerCase().includes(q)
+        );
+        if (!nameMatch && !bioMatch && !serviceMatch) return false;
+      }
       return true;
     })
     .sort((a, b) => {
       if (sortBy === 'rating') return b.rating - a.rating;
       if (sortBy === 'orders') return b.orderCount - a.orderCount;
+      if (sortBy === 'distance') {
+        const distanceMap: Record<string, number> = { '阳光花园': 1, '翠湖小区': 2, '金色家园': 3, '东方明珠': 4, '世纪花园': 5, '万达华府': 6 };
+        const aMin = Math.min(...a.serviceArea.map((s) => distanceMap[s] ?? 99));
+        const bMin = Math.min(...b.serviceArea.map((s) => distanceMap[s] ?? 99));
+        return aMin - bMin;
+      }
       return 0;
     });
 

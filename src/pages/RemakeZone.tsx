@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { useAppStore } from '@/store';
 import Card, { CardBody } from '@/components/Card';
 import Button from '@/components/Button';
-import { Sparkles, Plus, Upload, DollarSign, User, Check, Award, X } from 'lucide-react';
+import { Sparkles, Plus, DollarSign, User, Check, Award, X } from 'lucide-react';
 import type { RemakeDemand } from '@/types';
+import { useImageUpload } from '@/hooks/useImageUpload';
 
 export default function RemakeZone() {
   const remakeDemands = useAppStore((s) => s.remakeDemands);
@@ -22,6 +23,7 @@ export default function RemakeZone() {
   const [newTitle, setNewTitle] = useState('');
   const [newDescription, setNewDescription] = useState('');
   const [newBudget, setNewBudget] = useState(0);
+  const { images: demandImages, triggerUpload: triggerDemandUpload, InputElement: demandInput, removeImage: removeDemandImage } = useImageUpload();
 
   const showcaseItems = remakeDemands.filter((d) => d.isShowcase && d.status === 'completed');
 
@@ -32,7 +34,7 @@ export default function RemakeZone() {
       residentName: currentUser.name,
       title: newTitle,
       description: newDescription,
-      clothesImages: ['https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=300'],
+      clothesImages: demandImages.length > 0 ? demandImages : ['https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=300'],
       budget: newBudget,
     });
     setShowCreateModal(false);
@@ -376,9 +378,24 @@ export default function RemakeZone() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">衣物照片</label>
-                <div className="flex gap-2">
-                  <div className="w-20 h-20 border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center text-gray-400 hover:border-emerald-400 cursor-pointer transition">
-                    <Upload className="w-5 h-5" />
+                {demandInput}
+                <div className="flex gap-2 flex-wrap">
+                  {demandImages.map((img, idx) => (
+                    <div key={idx} className="relative w-20 h-20">
+                      <img src={img} alt="" className="w-20 h-20 object-cover rounded-lg border border-gray-200" />
+                      <button
+                        onClick={() => removeDemandImage(idx)}
+                        className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center text-xs hover:bg-red-600"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                  <div
+                    onClick={triggerDemandUpload}
+                    className="w-20 h-20 border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center text-gray-400 hover:border-emerald-400 cursor-pointer transition"
+                  >
+                    <Plus className="w-5 h-5" />
                     <span className="text-xs mt-1">上传图片</span>
                   </div>
                 </div>

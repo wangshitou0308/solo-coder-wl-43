@@ -3,9 +3,10 @@ import { useAppStore } from '@/store';
 import Card, { CardBody, CardHeader } from '@/components/Card';
 import Button from '@/components/Button';
 import { RatingStars, CategoryBadge } from '@/components/Badges';
-import { MapPin, Clock, Star, Award, ArrowLeft, Upload, Plus, Minus } from 'lucide-react';
+import { MapPin, Clock, Star, Award, ArrowLeft, Plus, Minus, X } from 'lucide-react';
 import { useState } from 'react';
 import type { DeliveryMethod, ServiceCategory } from '@/types';
+import { useImageUpload } from '@/hooks/useImageUpload';
 
 export default function CraftsmanDetail() {
   const { id } = useParams<{ id: string }>();
@@ -21,6 +22,7 @@ export default function CraftsmanDetail() {
   const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>('pickup');
   const [showOrderModal, setShowOrderModal] = useState(false);
   const [activeTab, setActiveTab] = useState<'services' | 'portfolio' | 'reviews'>('services');
+  const { images: orderImages, triggerUpload: triggerOrderUpload, InputElement: orderInput, removeImage: removeOrderImage } = useImageUpload();
 
   if (!craftsman) {
     return (
@@ -45,7 +47,7 @@ export default function CraftsmanDetail() {
       serviceName: selectedServiceItem.name,
       category: selectedServiceItem.category,
       description,
-      clothesImages: ['https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=300'],
+      clothesImages: orderImages.length > 0 ? orderImages : ['https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=300'],
       price: totalPrice,
       deliveryMethod,
       address: currentUser.address,
@@ -337,9 +339,24 @@ export default function CraftsmanDetail() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1.5">衣物照片</label>
-                <div className="flex gap-2">
-                  <div className="w-20 h-20 border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center text-gray-400 hover:border-amber-400 cursor-pointer transition">
-                    <Upload className="w-5 h-5" />
+                {orderInput}
+                <div className="flex gap-2 flex-wrap">
+                  {orderImages.map((img, idx) => (
+                    <div key={idx} className="relative w-20 h-20">
+                      <img src={img} alt="" className="w-20 h-20 object-cover rounded-lg border border-gray-200" />
+                      <button
+                        onClick={() => removeOrderImage(idx)}
+                        className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center text-xs hover:bg-red-600"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                  <div
+                    onClick={triggerOrderUpload}
+                    className="w-20 h-20 border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center text-gray-400 hover:border-amber-400 cursor-pointer transition"
+                  >
+                    <Plus className="w-5 h-5" />
                     <span className="text-xs mt-1">上传图片</span>
                   </div>
                 </div>

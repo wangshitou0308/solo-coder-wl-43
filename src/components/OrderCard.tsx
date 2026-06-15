@@ -1,7 +1,7 @@
 import Card, { CardBody } from './Card';
 import { StatusBadge, DeliveryBadge, CategoryBadge } from './Badges';
 import { Clock, MapPin, MessageSquare, Star } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import type { Order } from '@/types';
 import { useAppStore } from '@/store';
 
@@ -13,6 +13,7 @@ interface OrderCardProps {
 export default function OrderCard({ order, view = 'resident' }: OrderCardProps) {
   const craftsmen = useAppStore((s) => s.craftsmen);
   const users = useAppStore((s) => s.users);
+  const navigate = useNavigate();
 
   const otherParty = view === 'resident'
     ? craftsmen.find((c) => c.id === order.craftsmanId)
@@ -128,7 +129,10 @@ export default function OrderCard({ order, view = 'resident' }: OrderCardProps) 
               查看详情
             </button>
           </Link>
-          <button className="flex items-center gap-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition">
+          <button
+            onClick={() => navigate(`/orders/${order.id}`)}
+            className="flex items-center gap-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition"
+          >
             <MessageSquare className="w-4 h-4" />
             <span>沟通</span>
           </button>

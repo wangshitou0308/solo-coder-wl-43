@@ -23,7 +23,15 @@ export default function CraftsmenList() {
   const filtered = craftsmen
     .filter((c) => {
       if (category !== 'all' && !c.specialty.includes(category)) return false;
-      if (searchText && !c.name.includes(searchText)) return false;
+      if (searchText) {
+        const q = searchText.toLowerCase();
+        const nameMatch = c.name.toLowerCase().includes(q);
+        const bioMatch = c.bio.toLowerCase().includes(q);
+        const serviceMatch = c.services.some((s) =>
+          s.name.toLowerCase().includes(q) || s.description.toLowerCase().includes(q)
+        );
+        if (!nameMatch && !bioMatch && !serviceMatch) return false;
+      }
       if (c.rating < minRating) return false;
       return true;
     })
@@ -48,7 +56,7 @@ export default function CraftsmenList() {
             <Search className="w-5 h-5 text-gray-400" />
             <input
               type="text"
-              placeholder="搜索手艺人姓名..."
+              placeholder="搜索手艺人或服务..."
               className="flex-1 py-2 outline-none"
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
